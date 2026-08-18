@@ -1,0 +1,53 @@
+# BINIAX-2 1.3 MAKEFILE FOR OS/2 (ArcaOS) - SDL2 port
+
+CC      = gcc
+SRCDIR  = src/desktop
+TARGET  = biniax2.exe
+DEFFILE = $(SRCDIR)/biniax2.def
+
+CFLAGS  = -Wall -O2 -Zomf \
+          -Isrc -I$(SRCDIR) \
+          -I/@unixroot/usr/include
+
+LDFLAGS = -Zomf -Zhigh-mem -Zmap \
+          -L/@unixroot/usr/lib \
+          -lSDL2 -lSDL2_image -lSDL2_mixer \
+          $(DEFFILE)
+
+SRCS    = src/biniax.c src/hof.c \
+          $(SRCDIR)/cfg.c \
+          $(SRCDIR)/gfx.c \
+          $(SRCDIR)/snd.c \
+          $(SRCDIR)/inp.c \
+          $(SRCDIR)/sys.c
+
+OBJS    = $(SRCS:.c=.obj)
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CC) -o $@ $(OBJS) $(LDFLAGS)
+
+src/biniax.obj: src/biniax.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+src/hof.obj: src/hof.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(SRCDIR)/cfg.obj: $(SRCDIR)/cfg.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(SRCDIR)/gfx.obj: $(SRCDIR)/gfx.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(SRCDIR)/snd.obj: $(SRCDIR)/snd.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(SRCDIR)/inp.obj: $(SRCDIR)/inp.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(SRCDIR)/sys.obj: $(SRCDIR)/sys.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+clean:
+	rm -f $(OBJS) $(TARGET) *.map src/*.map $(SRCDIR)/*.map
