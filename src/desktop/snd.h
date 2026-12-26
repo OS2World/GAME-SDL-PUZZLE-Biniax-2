@@ -31,7 +31,7 @@ For complete product license refer to LICENSE.TXT file
 INCLUDES
 ******************************************************************************/
 
-#include <SDL2/SDL_mixer.h>
+#include "sdl3_mixer_compat.h"
 
 #include "inc.h"
 

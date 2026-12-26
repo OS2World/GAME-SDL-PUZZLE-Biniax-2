@@ -1,17 +1,21 @@
-# BINIAX-2 1.3 MAKEFILE FOR OS/2 (ArcaOS) - SDL2 port
+# BINIAX-2 1.3 MAKEFILE FOR OS/2 (ArcaOS) - SDL3 port
 
 CC      = gcc
+SDL3DIR ?= ../../LIBs/LIB-SDL3
 SRCDIR  = src/desktop
 TARGET  = biniax2.exe
 DEFFILE = $(SRCDIR)/biniax2.def
 
-CFLAGS  = -Wall -O2 -Zomf \
+CFLAGS  = -Wall -O2 -mstackrealign -Zomf \
+          -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/image/include \
+          -I$(SDL3DIR)/addons/mixer/include \
           -Isrc -I$(SRCDIR) \
           -I/@unixroot/usr/include
 
 LDFLAGS = -Zomf -Zhigh-mem -Zmap \
           -L/@unixroot/usr/lib \
-          -lSDL2 -lSDL2_image -lSDL2_mixer \
+          $(SDL3DIR)/addons/out/sdl3img.a $(SDL3DIR)/addons/out/sdl3mix.a \
+          $(SDL3DIR)/package/out/sdl3.a \
           $(DEFFILE)
 
 SRCS    = src/biniax.c src/hof.c \
@@ -19,11 +23,15 @@ SRCS    = src/biniax.c src/hof.c \
           $(SRCDIR)/gfx.c \
           $(SRCDIR)/snd.c \
           $(SRCDIR)/inp.c \
-          $(SRCDIR)/sys.c
+          $(SRCDIR)/sys.c \
+          $(SRCDIR)/sdl3_mixer_compat.c
 
 OBJS    = $(SRCS:.c=.obj)
 
-all: $(TARGET)
+all: $(TARGET) dlls
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3img.dll $(SDL3DIR)/addons/sdl3mix.dll .
 
 $(TARGET): $(OBJS)
 	$(CC) -o $@ $(OBJS) $(LDFLAGS)
@@ -51,3 +59,6 @@ $(SRCDIR)/sys.obj: $(SRCDIR)/sys.c
 
 clean:
 	rm -f $(OBJS) $(TARGET) *.map src/*.map $(SRCDIR)/*.map
+
+$(SRCDIR)/sdl3_mixer_compat.obj: $(SRCDIR)/sdl3_mixer_compat.c
+	$(CC) $(CFLAGS) -c -o $@ $<

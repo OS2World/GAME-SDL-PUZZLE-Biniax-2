@@ -31,7 +31,7 @@ For complete product license refer to LICENSE.TXT file
 INCLUDES
 ******************************************************************************/
 
-#include <SDL_net.h>
+#include <SDL3_net/SDL_net.h>
 
 #include "inc.h"
 

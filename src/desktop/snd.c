@@ -29,7 +29,7 @@ INCLUDES
 ******************************************************************************/
 
 #include <stdlib.h>
-#include <SDL2/SDL_mixer.h>
+#include "sdl3_mixer_compat.h"
 
 #include "inc.h"
 
@@ -46,7 +46,7 @@ FUNCTIONS
 BNX_BOOL sndInit()
 {
 	BNX_INT32	audio_rate		= 44000;
-	BNX_UINT16	audio_format	= AUDIO_S16;
+	BNX_UINT16	audio_format	= SDL_AUDIO_S16LE;
 	BNX_INT32	audio_channels	= 2;
 	BNX_BOOL	loaded			= BNX_TRUE;
 

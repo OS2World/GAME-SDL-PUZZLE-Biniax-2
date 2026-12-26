@@ -46,11 +46,10 @@ const char* sysGetBasePath()
 {
 	if ( !s_basepath_init )
 	{
-		char *bp = SDL_GetBasePath();
+		const char *bp = SDL_GetBasePath();	/* owned by SDL */
 		if ( bp )
 		{
 			strncpy( s_basepath, bp, sizeof(s_basepath) - 1 );
-			SDL_free( bp );
 		}
 		s_basepath_init = 1;
 	}

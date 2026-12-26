@@ -61,22 +61,19 @@ BNX_BOOL gfxInit()
 {
 	SDL_Surface *win_surf;
 
-	if ( SDL_Init( SDL_INIT_VIDEO|SDL_INIT_TIMER|SDL_INIT_AUDIO ) < 0 )
+	if ( !SDL_Init( SDL_INIT_VIDEO|SDL_INIT_AUDIO ) )
 	{
 		return BNX_FALSE;
 	}
 
 	_Gfx.fullscreen = cfgGetFullscreen();
-	_Gfx.window = SDL_CreateWindow( "BINIAX-2",
-		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-		cGfxWinX, cGfxWinY,
-		_Gfx.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0 );
+	_Gfx.window = CompatCreateWindow( "BINIAX-2", cGfxWinX, cGfxWinY, _Gfx.fullscreen, 0 );
 	if ( _Gfx.window == NULL )
 	{
 		return BNX_FALSE;
 	}
 
-	SDL_ShowCursor( SDL_DISABLE );
+	SDL_HideCursor();
 
 	win_surf = SDL_GetWindowSurface( _Gfx.window );
 	if ( win_surf == NULL )
@@ -85,8 +82,7 @@ BNX_BOOL gfxInit()
 	}
 
 	/* Virtual 800x600 back buffer — game logic targets this size */
-	_Gfx.screen = SDL_CreateRGBSurfaceWithFormat( 0, cGfxScreenX, cGfxScreenY, 32,
-		SDL_PIXELFORMAT_RGB888 );
+	_Gfx.screen = SDL_CreateSurface( cGfxScreenX, cGfxScreenY, SDL_PIXELFORMAT_XRGB8888 );
 	if ( _Gfx.screen == NULL )
 	{
 		return BNX_FALSE;
@@ -106,7 +102,7 @@ void gfxToggleFullscreen()
 {
 	_Gfx.fullscreen = !_Gfx.fullscreen;
 	SDL_SetWindowFullscreen( _Gfx.window,
-		_Gfx.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0 );
+		_Gfx.fullscreen != 0 );
 }
 
 void gfxRenderGame( BNX_GAME *game )
@@ -386,7 +382,7 @@ void gfxRenderEntry( void )
 	{
 		startTime = sysGetTime();
 
-		SDL_FillRect( _Gfx.screen, NULL, 0 );
+		SDL_FillSurfaceRect( _Gfx.screen, NULL, 0 );
 		SDL_SetSurfaceAlphaMod( _Gfx.logo, (Uint8) alpha );
 		SDL_BlitSurface( _Gfx.logo, NULL, _Gfx.screen, NULL );
 
@@ -413,7 +409,7 @@ void gfxRenderEntry( void )
 	{
 		startTime = sysGetTime();
 
-		SDL_FillRect( _Gfx.screen, NULL, 0 );
+		SDL_FillSurfaceRect( _Gfx.screen, NULL, 0 );
 		SDL_SetSurfaceAlphaMod( _Gfx.logo, (Uint8) alpha );
 		SDL_BlitSurface( _Gfx.logo, NULL, _Gfx.screen, NULL );
 
@@ -425,7 +421,7 @@ void gfxRenderEntry( void )
 	}
 
 	startTime = sysGetTime();
-	SDL_FillRect( _Gfx.screen, NULL, 0 );
+	SDL_FillSurfaceRect( _Gfx.screen, NULL, 0 );
 	gfxUpdate();
 	while ( sysGetTime() - startTime < (cGfxWelcomeWait>>1) )
 	{
@@ -717,7 +713,7 @@ void gfxRoadmap( BNX_INT32 prev, BNX_INT32 score )
 	pos.h = cGfxRoadmapBSize;
 	for ( cur = 0; cur < lev; ++cur )
 	{
-		SDL_FillRect( _Gfx.screen, &pos, SDL_MapRGB( _Gfx.screen->format, 255, 0, 0 ) );
+		SDL_FillSurfaceRect( _Gfx.screen, &pos, SDL_MapSurfaceRGB(_Gfx.screen, 255, 0, 0 ) );
 		pos.y += cGfxRoadmapDY;
 	}
 
@@ -729,11 +725,11 @@ void gfxRoadmap( BNX_INT32 prev, BNX_INT32 score )
 
 		if ( (swi & 1) == 0 )
 		{
-			SDL_FillRect( _Gfx.screen, &pos, SDL_MapRGB( _Gfx.screen->format, 255, 0, 0 ) );
+			SDL_FillSurfaceRect( _Gfx.screen, &pos, SDL_MapSurfaceRGB(_Gfx.screen, 255, 0, 0 ) );
 		}
 		else
 		{
-			SDL_FillRect( _Gfx.screen, &pos, SDL_MapRGB( _Gfx.screen->format, 128, 0, 0 ) );
+			SDL_FillSurfaceRect( _Gfx.screen, &pos, SDL_MapSurfaceRGB(_Gfx.screen, 128, 0, 0 ) );
 		}
 
 		swi ++;
@@ -754,7 +750,7 @@ void gfxUpdate()
 	SDL_Surface *win_surf = SDL_GetWindowSurface( _Gfx.window );
 	if ( win_surf )
 	{
-		SDL_BlitScaled( _Gfx.screen, NULL, win_surf, NULL );
+		SDL_BlitSurfaceScaled( _Gfx.screen, NULL, win_surf, NULL, SDL_SCALEMODE_NEAREST );
 		SDL_UpdateWindowSurface( _Gfx.window );
 	}
 }
@@ -772,8 +768,8 @@ BNX_BOOL gfxLoadImage( char *filename, SDL_Surface **img )
 	temp = IMG_Load( path );
 	if ( temp != 0 )
 	{
-		*img = SDL_ConvertSurface( temp, _Gfx.screen->format, 0 );
-		SDL_FreeSurface( temp );
+		*img = SDL_ConvertSurface( temp, _Gfx.screen->format );
+		SDL_DestroySurface( temp );
 		if ( *img != NULL )
 		{
 			SDL_SetSurfaceBlendMode( *img, SDL_BLENDMODE_NONE );

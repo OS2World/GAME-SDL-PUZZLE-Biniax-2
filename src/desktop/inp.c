@@ -72,21 +72,21 @@ void inpUpdate()
 	{
         switch( event.type )
 		{
-			case SDL_KEYDOWN:
+			case SDL_EVENT_KEY_DOWN:
 				/* Alt+Enter: fullscreen toggle */
-				if ( event.key.keysym.sym == SDLK_RETURN &&
-				     (event.key.keysym.mod & KMOD_ALT) )
+				if ( event.key.key == SDLK_RETURN &&
+				     (event.key.mod & SDL_KMOD_ALT) )
 				{
 					gfxToggleFullscreen();
 					break;
 				}
 				/* Ctrl+X: immediate exit */
-				if ( event.key.keysym.sym == SDLK_x &&
-				     (event.key.keysym.mod & (KMOD_LCTRL|KMOD_RCTRL)) )
+				if ( event.key.key == SDLK_X &&
+				     (event.key.mod & (SDL_KMOD_LCTRL|SDL_KMOD_RCTRL)) )
 				{
 					exit( 0 );
 				}
-				switch( event.key.keysym.sym )
+				switch( event.key.key )
 				{
 					case SDLK_SPACE :
 						_Inp.keyC		= BNX_TRUE;
@@ -114,16 +114,16 @@ void inpUpdate()
 						_Inp.keyRight	= BNX_TRUE;
 						break;
 
-					case SDLK_w :
+					case SDLK_W :
 						_Inp.keyAltUp	= BNX_TRUE;
 						break;
-					case SDLK_s :
+					case SDLK_S :
 						_Inp.keyAltDown	= BNX_TRUE;
 						break;
-					case SDLK_a :
+					case SDLK_A :
 						_Inp.keyAltLeft	= BNX_TRUE;
 						break;
-					case SDLK_d :
+					case SDLK_D :
 						_Inp.keyAltRight= BNX_TRUE;
 						break;
 
@@ -140,25 +140,25 @@ void inpUpdate()
 					default:
 						break;
 				}
-				if ( event.key.keysym.sym >= SDLK_a && event.key.keysym.sym <= SDLK_z )
+				if ( event.key.key >= SDLK_A && event.key.key <= SDLK_Z )
 				{
-					_Inp.letter = (char)((event.key.keysym.sym - SDLK_a) + 'A');
+					_Inp.letter = (char)((event.key.key - SDLK_A) + 'A');
 				}
-				else if ( event.key.keysym.sym >= SDLK_0 && event.key.keysym.sym <= SDLK_9 )
+				else if ( event.key.key >= SDLK_0 && event.key.key <= SDLK_9 )
 				{
-					_Inp.letter = (char)((event.key.keysym.sym - SDLK_0) + '0');
+					_Inp.letter = (char)((event.key.key - SDLK_0) + '0');
 				}
-				else if ( event.key.keysym.sym == SDLK_SPACE )
+				else if ( event.key.key == SDLK_SPACE )
 				{
 					_Inp.letter = ' ';
 				}
 			break;
 
-			case SDL_MOUSEBUTTONDOWN :
+			case SDL_EVENT_MOUSE_BUTTON_DOWN :
 				_Inp.mousePress = BNX_TRUE;
 			break;
 
-			case SDL_QUIT:
+			case SDL_EVENT_QUIT:
 				exit( 0 );
 			break;
 
@@ -166,7 +166,12 @@ void inpUpdate()
 	}
 
 	/* Scale window coordinates (1024x768) down to game coordinates (800x600) */
-	SDL_GetMouseState( &x, &y );
+	{
+		float fx, fy;
+		SDL_GetMouseState( &fx, &fy );
+		x = (int)fx;
+		y = (int)fy;
+	}
 	_Inp.mouseX = (BNX_INT16)( x * cGfxScreenX / cGfxWinX );
 	_Inp.mouseY = (BNX_INT16)( y * cGfxScreenY / cGfxWinY );
 }
