@@ -1,5 +1,10 @@
 # Biniax-2
 
+## 1.30r4 (SDL3)
+
+* **Ctrl+X** quits the game.
+* **Alt+Enter** switches between full screen and window.
+
 ## 1.30 Release 3 (SDL3)
 
 * This version uses SDL 3 instead of SDL 2. The DLLs it needs are in the release zip; the
